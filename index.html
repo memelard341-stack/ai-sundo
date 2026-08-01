@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>전자기 회로 학습 대시보드</title>
+<style>
+:root{
+  --bg:#f4f7fb;
+  --panel:#ffffff;
+  --ink:#182230;
+  --muted:#667085;
+  --line:#d9e1ec;
+  --accent:#2563eb;
+  --accent2:#7c3aed;
+  --good:#059669;
+  --warn:#d97706;
+  --danger:#dc2626;
+  --shadow:0 10px 28px rgba(31,41,55,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Pretendard","Noto Sans KR",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,#eef4ff 0%,#f8fafc 46%,#f3efff 100%);
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+  padding:22px 28px;
+  color:white;
+  background:linear-gradient(110deg,#173b77,#2563eb 55%,#6d28d9);
+  box-shadow:0 4px 18px rgba(30,64,175,.22);
+}
+header h1{margin:0 0 5px;font-size:25px}
+header p{margin:0;opacity:.86;font-size:14px}
+.app{
+  display:grid;
+  grid-template-columns:minmax(330px,36%) minmax(0,64%);
+  gap:18px;
+  padding:18px;
+  max-width:1680px;
+  margin:0 auto;
+}
+.panel{
+  background:rgba(255,255,255,.95);
+  border:1px solid rgba(217,225,236,.9);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+}
+.left{
+  min-height:calc(100vh - 120px);
+  padding:18px;
+  position:sticky;
+  top:12px;
+  align-self:start;
+}
+.right{padding:18px;min-width:0}
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:14px;
+}
+.section-title h2,.section-title h3{margin:0}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 9px;border-radius:999px;
+  background:#eef4ff;color:#1d4ed8;font-size:12px;font-weight:700;
+}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input[type=text],textarea{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px 11px;
+  background:white;
+  outline:none;
+}
+input[type=text]:focus,textarea:focus{border-color:#7aa5ff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+textarea{resize:vertical;min-height:72px}
+.primary{
+  width:100%;border:0;border-radius:10px;padding:11px 14px;
+  background:var(--accent);color:white;font-weight:800;
+}
+.primary:hover{filter:brightness(.96)}
+.question-list{
+  margin-top:16px;display:flex;flex-direction:column;gap:12px;
+  max-height:calc(100vh - 410px);overflow:auto;padding-right:4px;
+}
+.empty{
+  border:1px dashed var(--line);border-radius:12px;
+  color:var(--muted);text-align:center;padding:26px 12px;font-size:14px;
+}
+.q-card{
+  border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff;
+}
+.q-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}
+.q-title{font-size:16px;font-weight:850;margin:8px 0 6px;line-height:1.35}
+.q-body{font-size:14px;line-height:1.55;white-space:pre-wrap}
+.action-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.heart,.ghost{
+  border:1px solid var(--line);background:white;border-radius:999px;
+  padding:6px 10px;font-size:12px;font-weight:700;color:#475467;
+}
+.heart.on{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+.comment-box{display:flex;gap:7px;margin-top:10px}
+.comment-box input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:13px}
+.comment-box button{border:0;border-radius:9px;background:#334155;color:white;padding:8px 10px;font-size:12px;font-weight:700}
+.comments{margin-top:9px;display:flex;flex-direction:column;gap:7px}
+.comment{
+  background:#f8fafc;border:1px solid #e8edf4;border-radius:10px;padding:8px 9px;
+}
+.comment-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.comment-text{font-size:13px;margin-top:4px;line-height:1.45}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{
+  border:1px solid var(--line);background:white;color:#475467;
+  border-radius:999px;padding:9px 14px;font-weight:800;
+}
+.tab.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.sim{display:none}
+.sim.active{display:block}
+.sim-grid{
+  display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);
+  gap:16px;
+}
+.controls,.visual{
+  border:1px solid var(--line);border-radius:15px;padding:15px;background:#fff;
+}
+.controls h3,.visual h3{margin:0 0 12px}
+.control{margin-bottom:16px}
+.control-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:800;margin-bottom:7px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.metric{
+  padding:10px;border-radius:11px;background:#f6f8fc;border:1px solid #e7ecf3;
+}
+.metric small{display:block;color:var(--muted);font-size:11px}
+.metric strong{display:block;font-size:17px;margin-top:3px}
+.note{
+  margin-top:10px;border-left:4px solid #60a5fa;background:#eff6ff;
+  padding:9px 10px;font-size:12px;line-height:1.5;color:#334155;border-radius:6px;
+}
+canvas{
+  display:block;width:100%;height:auto;background:#fbfdff;
+  border:1px solid #e5eaf1;border-radius:12px;
+}
+.subtabs{display:flex;gap:7px;margin-bottom:12px}
+.subtab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-weight:800;font-size:12px}
+.subtab.active{background:#eaf1ff;color:#1d4ed8;border-color:#aac5ff}
+.status{
+  margin:10px 0;padding:9px 11px;border-radius:10px;
+  background:#f8fafc;border:1px solid var(--line);font-size:13px;font-weight:800;
+}
+.status.charged{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.pause-row{display:flex;gap:8px;margin-top:10px}
+.pause-row button{
+  flex:1;border:0;border-radius:10px;padding:9px 11px;font-weight:800;
+}
+.pause{background:#1e3a8a;color:white}.reset{background:#e2e8f0;color:#334155}
+.energy-wrap{margin-top:12px}
+.energy-row{display:grid;grid-template-columns:112px 1fr 60px;gap:8px;align-items:center;margin:8px 0;font-size:12px}
+.track{height:17px;border-radius:999px;background:#edf1f6;overflow:hidden;border:1px solid #e0e6ee}
+.fill{height:100%;width:0%;transition:width .08s linear}
+.fill.e{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.fill.b{background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.dot.i{background:#dc2626}.dot.v{background:#2563eb}
+
+
+.oscilloscope{
+  margin-top:12px;padding:12px;border:1px solid #1f2937;border-radius:14px;
+  background:linear-gradient(180deg,#18212f,#0b1220);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.scope-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:8px;color:#dbeafe;font-size:13px;font-weight:850;
+}
+.scope-readout{color:#67e8f9;font-size:15px;font-variant-numeric:tabular-nums}
+.scope-screen{border:2px solid #334155;border-radius:10px;overflow:hidden;background:#030712}
+.scope-screen canvas{display:block;width:100%;height:190px;border:0;border-radius:0;background:#030712}
+.scope-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.scope-info div{
+  padding:6px 7px;border:1px solid #334155;border-radius:7px;
+  background:#111827;color:#94a3b8;font-size:10px;text-align:center
+}
+.scope-info strong{
+  display:block;margin-top:2px;color:#f8fafc;font-size:12px;font-variant-numeric:tabular-nums
+}
+.scope-caption{margin-top:7px;color:#94a3b8;text-align:center;font-size:11px;line-height:1.4}
+@media(max-width:560px){.scope-info{grid-template-columns:1fr}}
+@media(max-width:1050px){
+  .app{grid-template-columns:1fr}
+  .left{position:static;min-height:auto}
+  .question-list{max-height:520px}
+}
+@media(max-width:760px){
+  .sim-grid{grid-template-columns:1fr}
+  .metric-grid{grid-template-columns:1fr 1fr}
+  header{padding:18px}
+  .app{padding:10px}
+}
+
+
+.display-mode{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:0 0 12px;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#f8fafc;
+}
+.mode-btn{
+  border:1px solid #cbd5e1;
+  background:#fff;
+  color:#475569;
+  border-radius:999px;
+  padding:7px 11px;
+  font-size:12px;
+  font-weight:800;
+}
+.mode-btn.active{
+  background:#1e3a8a;
+  color:#fff;
+  border-color:#1e3a8a;
+}
+.mode-status{
+  width:100%;
+  margin-top:2px;
+  font-size:12px;
+  color:#64748b;
+  font-weight:700;
+}
+
+
+.group-dashboard{
+  margin-top:18px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.group-tabs{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  margin-bottom:12px;
+}
+.group-tab{
+  border:1px solid var(--line);
+  background:#fff;
+  color:#475467;
+  border-radius:10px;
+  padding:8px 6px;
+  font-size:12px;
+  font-weight:800;
+}
+.group-tab.active{
+  background:#0f766e;
+  border-color:#0f766e;
+  color:#fff;
+}
+.group-editor{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:13px;
+  background:#fbfdfd;
+}
+.group-editor .field textarea{
+  min-height:62px;
+}
+.group-save{
+  width:100%;
+  border:0;
+  border-radius:10px;
+  padding:10px 12px;
+  background:#0f766e;
+  color:#fff;
+  font-weight:800;
+}
+.group-save:hover{filter:brightness(.96)}
+.group-summary-list{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  margin-top:12px;
+}
+.group-summary-card{
+  border:1px solid #d7e6e3;
+  border-radius:12px;
+  padding:11px;
+  background:#fff;
+}
+.group-summary-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+}
+.group-summary-head strong{
+  color:#0f766e;
+}
+.group-status-badge{
+  padding:4px 8px;
+  border-radius:999px;
+  background:#ecfdf5;
+  color:#047857;
+  font-size:11px;
+  font-weight:800;
+}
+.group-summary-card.empty-group{
+  color:#94a3b8;
+  background:#f8fafc;
+}
+.group-summary-card p{
+  margin:4px 0;
+  font-size:12px;
+  line-height:1.45;
+}
+.group-summary-card b{color:#334155}
+@media(max-width:520px){
+  .group-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>전자기 회로 학습 대시보드</h1>
+<p>질문 공유 · 리액턴스 · LC 에너지 진동 · RLC 공진</p>
+</header>
+<main class="app">
+<section class="panel left">
+<div class="section-title">
+<h2>질문 대시보드</h2>
+<span class="badge">모둠·개별 학습</span>
+</div>
+<div class="field">
+<label for="nickname">닉네임</label>
+<input id="nickname" maxlength="18" placeholder="예: 물리탐험가" type="text"/>
+</div>
+<div class="field">
+<label for="qTitle">질문 제목</label>
+<input id="qTitle" maxlength="60" placeholder="질문의 핵심을 입력하세요." type="text"/>
+</div>
+<div class="field">
+<label for="qBody">질문 내용</label>
+<textarea id="qBody" maxlength="500" placeholder="관찰한 현상, 예상, 이해되지 않는 점을 구체적으로 작성하세요."></textarea>
+</div>
+<button class="primary" id="postQuestion">질문 등록</button>
+<div class="question-list" id="questionList"></div>
+<div class="group-dashboard">
+<div class="section-title">
+<h2>조별 토론 결과</h2>
+<span class="badge">1조–6조</span>
+</div>
+<div class="group-tabs" id="groupTabs">
+<button class="group-tab active" data-group="1">1조</button>
+<button class="group-tab" data-group="2">2조</button>
+<button class="group-tab" data-group="3">3조</button>
+<button class="group-tab" data-group="4">4조</button>
+<button class="group-tab" data-group="5">5조</button>
+<button class="group-tab" data-group="6">6조</button>
+</div>
+<div class="group-editor">
+<div class="field">
+<label for="groupTopic">토론 주제</label>
+<input id="groupTopic" maxlength="80" placeholder="예: 인덕터는 전류 변화를 어떻게 방해하는가?" type="text"/>
+</div>
+<div class="field">
+<label for="groupClaim">핵심 주장</label>
+<textarea id="groupClaim" maxlength="500" placeholder="조에서 합의한 핵심 주장을 작성하세요."></textarea>
+</div>
+<div class="field">
+<label for="groupEvidence">근거 및 관찰 내용</label>
+<textarea id="groupEvidence" maxlength="700" placeholder="시뮬레이션 결과, 식, 실험 관찰 등을 작성하세요."></textarea>
+</div>
+<div class="field">
+<label for="groupConclusion">최종 결론</label>
+<textarea id="groupConclusion" maxlength="500" placeholder="토론을 통해 정리한 최종 결론을 작성하세요."></textarea>
+</div>
+<button class="group-save" id="saveGroupResult">현재 조 결과 추가</button>
+    <div class="note">저장할 때 기존 기록을 덮어쓰지 않고 새로운 토론 결과가 아래 대시보드에 누적됩니다.</div>
+</div>
+<div class="group-summary-list" id="groupSummaryList"></div>
+</div></section>
+<section class="panel right">
+<div class="section-title">
+<h2>회로 시뮬레이터</h2>
+<span class="badge">실시간 계산</span>
+</div>
+<div class="tabs">
+<button class="tab active" data-target="reactance">리액턴스</button>
+<button class="tab" data-target="lc">LC 회로</button>
+<button class="tab" data-target="rlc">RLC 공진</button>
+</div>
+<section class="sim active" id="reactance">
+<div class="subtabs">
+<button class="subtab active" data-mode="capacitor">교류 전원–축전기</button>
+<button class="subtab" data-mode="inductor">교류 전원–인덕터</button>
+</div><div class="display-mode" data-display-group="rx">
+<button class="mode-btn active" data-display-mode="current">관습적 전류</button>
+<button class="mode-btn" data-display-mode="electron">전자 이동</button>
+<button class="mode-btn" data-display-mode="both">둘 다 표시</button>
+<div class="mode-status" id="rxDisplayStatus">현재 표시: 관습적 전류</div>
+</div>
+<div class="sim-grid">
+<div class="controls">
+<h3 id="rxControlTitle">축전기 설정</h3>
+<div id="capControls">
+<div class="control">
+<div class="control-head"><span>전기 용량 C</span><span id="cVal">100 μF</span></div>
+<input id="capacitance" max="500" min="10" step="10" type="range" value="100"/>
+</div>
+</div>
+<div hidden="" id="indControls">
+<div class="control">
+<div class="control-head"><span>인덕턴스 L</span><span id="lVal">100 mH</span></div>
+<input id="inductance" max="500" min="10" step="10" type="range" value="100"/>
+</div>
+</div>
+<div class="control">
+<div class="control-head"><span>교류 진동수 f</span><span id="fVal">10 Hz</span></div>
+<input id="frequency" max="60" min="1" step="1" type="range" value="10"/>
+</div>
+<div class="control">
+<div class="control-head"><span>전압의 실횻값</span><span>10.0 V</span></div>
+</div>
+<div class="metric-grid">
+<div class="metric"><small id="xLabel">용량 리액턴스 Xc</small><strong id="xValue">—</strong></div>
+<div class="metric"><small>전류의 실횻값 I</small><strong id="iValue">—</strong></div>
+</div>
+<div class="oscilloscope">
+<div class="scope-head">
+<span>교류 전류 오실로스코프</span>
+<strong class="scope-readout" id="rxScopeReadout">0.000 A</strong>
+</div>
+<div class="scope-screen">
+<canvas height="210" id="rxScopeCanvas" width="620"></canvas>
+</div>
+<div class="scope-info">
+<div>순간 전류<strong id="rxScopeCurrent">0.000 A</strong></div>
+<div>최대 전류<strong id="rxScopePeak">0.000 A</strong></div>
+<div>표시 시간<strong id="rxScopeTime">10.0 s</strong></div>
+</div>
+<div class="scope-caption">양수와 음수는 전류 방향, 진폭은 전류 크기를 나타냅니다.</div>
+</div>
+<div id="rxFormula" class="note" style="margin-top:10px">
+<strong>관찰하기</strong><br>
+• 슬라이더를 조절하면 오실로스코프의 진폭과 파형은 어떻게 변하는가?<br><br>
+
+<strong>토론하기</strong><br>
+• 어떤 변수가 전류의 최대값에 가장 큰 영향을 주는가?<br>
+• 리액턴스의 변화와 전류의 변화는 어떤 관계가 있는가?<br><br>
+
+<strong>설명하기</strong><br>
+• 시뮬레이션에서 관찰한 결과를 식과 연결하여 설명해 보자.
+</div>
+</div>
+<div class="visual">
+<h3 id="rxVisualTitle">축전기 교류 회로</h3>
+<canvas height="430" id="reactanceCanvas" width="820"></canvas>
+<div class="status" id="chargeStatus">충전·방전 진행 중</div><div class="status" id="inductionStatus" style="display:none">자기유도에 의한 유도 전류</div>
+<div class="legend">
+<span><i class="dot i"></i>빨간 화살표: 관습적 전류 방향</span>
+<span><i class="dot v"></i>파란 − 입자: 도선 속 전자</span>
+</div>
+<div class="note">전자는 축전기 사이의 절연 공간을 통과하지 않습니다. 도선 속 전자가 이동하면서 한쪽 축전판에는 전자가 축적되고, 반대쪽 축전판에는 전자가 부족해져 양전하로 표시됩니다. ‘완전 충전’은 전하량이 순간적으로 최대가 되는 시점입니다.</div><div class="note" id="inductorNote" style="display:none">
+    인덕터의 전류가 변하면 자기유도에 의해 전류 변화에 반대하는 방향의 유도 기전력이 생깁니다. 주황색 화살표는 별도의 독립 전류가 아니라, 유도 전류가 흐르려는 방향을 나타냅니다.
+    </div>
+</div>
+</div>
+</section>
+<section class="sim" id="lc">
+<div class="display-mode" data-display-group="lc">
+<button class="mode-btn active" data-display-mode="current">관습적 전류</button>
+<button class="mode-btn" data-display-mode="electron">전자 이동</button>
+<button class="mode-btn" data-display-mode="both">둘 다 표시</button>
+<div class="mode-status" id="lcDisplayStatus">현재 표시: 관습적 전류</div>
+</div><div class="sim-grid">
+<div class="controls">
+<h3>LC 회로 설정</h3>
+<div class="control">
+<div class="control-head"><span>전기 용량 C</span><span id="lcCVal">100 μF</span></div>
+<input id="lcC" max="500" min="20" step="10" type="range" value="100"/>
+</div>
+<div class="control">
+<div class="control-head"><span>인덕턴스 L</span><span id="lcLVal">200 mH</span></div>
+<input id="lcL" max="1000" min="20" step="10" type="range" value="200"/>
+</div>
+<div class="metric-grid">
+<div class="metric"><small>자연 진동수 f₀</small><strong id="lcF0">—</strong></div>
+<div class="metric"><small>현재 전류 방향</small><strong id="lcDirection">—</strong></div>
+</div>
+<div class="oscilloscope">
+<div class="scope-head">
+<span>LC 전류 오실로스코프</span>
+<strong class="scope-readout" id="lcScopeReadout">0.000 A</strong>
+</div>
+<div class="scope-screen">
+<canvas height="210" id="lcScopeCanvas" width="620"></canvas>
+</div>
+<div class="scope-info">
+<div>순간 전류<strong id="lcScopeCurrent">0.000 A</strong></div>
+<div>최대 전류<strong id="lcScopePeak">0.000 A</strong></div>
+<div>표시 시간<strong id="lcScopeTime">20.0 s</strong></div>
+</div>
+<div class="scope-caption">완전 충전에서는 0 A, 완전 방전 부근에서는 전류가 최대입니다.</div>
+</div>
+<div class="pause-row">
+<button class="pause" id="lcPause">일시정지</button>
+<button class="reset" id="lcReset">처음부터</button>
+</div>
+<div class="note">학습 관찰을 위해 실제 자연주기와 별개로, 완전 충전 ↔ 완전 방전 전환을 5초 간격으로 느리게 표시합니다.</div>
+</div>
+<div class="visual">
+<h3>전기 에너지 ↔ 자기 에너지 전환</h3>
+<canvas height="400" id="lcCanvas" width="820"></canvas>
+<div class="status" id="lcStatus">축전기 완전 충전</div>
+<div class="energy-wrap">
+<div class="energy-row">
+<span>축전기 전기 에너지</span>
+<div class="track"><div class="fill e" id="electricFill"></div></div>
+<strong id="electricPct">100%</strong>
+</div>
+<div class="energy-row">
+<span>인덕터 자기 에너지</span>
+<div class="track"><div class="fill b" id="magneticFill"></div></div>
+<strong id="magneticPct">0%</strong>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="sim" id="rlc">
+<div class="sim-grid">
+<div class="controls">
+<h3>직렬 RLC 회로 설정</h3>
+<div class="control">
+<div class="control-head"><span>저항 R</span><span id="rVal">20 Ω</span></div>
+<input id="rSlider" max="100" min="2" step="1" type="range" value="20"/>
+</div>
+<div class="control">
+<div class="control-head"><span>인덕턴스 L</span><span id="rlcLVal">100 mH</span></div>
+<input id="rlcL" max="500" min="10" step="10" type="range" value="100"/>
+</div>
+<div class="control">
+<div class="control-head"><span>전기 용량 C</span><span id="rlcCVal">100 μF</span></div>
+<input id="rlcC" max="500" min="10" step="10" type="range" value="100"/>
+</div>
+<div class="control">
+<div class="control-head"><span>관찰 진동수</span><span id="probeFVal">50 Hz</span></div>
+<input id="probeF" max="200" min="1" step="1" type="range" value="50"/>
+</div>
+<div class="metric-grid">
+<div class="metric"><small>공진 진동수 f₀</small><strong id="resF">—</strong></div>
+<div class="metric"><small>관찰 지점 전류</small><strong id="probeI">—</strong></div>
+</div>
+<div class="oscilloscope">
+<div class="scope-head">
+<span>RLC 전류 오실로스코프</span>
+<strong class="scope-readout" id="rlcScopeReadout">0.000 A</strong>
+</div>
+<div class="scope-screen">
+<canvas height="210" id="rlcScopeCanvas" width="620"></canvas>
+</div>
+<div class="scope-info">
+<div>순간 전류<strong id="rlcScopeCurrent">0.000 A</strong></div>
+<div>최대 전류<strong id="rlcScopePeak">0.000 A</strong></div>
+<div>표시 시간<strong id="rlcScopeTime">0.10 s</strong></div>
+</div>
+<div class="scope-caption">선택한 진동수에서 시간에 따른 교류 전류를 표시합니다.</div>
+</div>
+<div class="note">직렬 RLC 회로에서 공진 시 XL = XC가 되어 임피던스가 최소가 되고 전류가 최대가 됩니다.</div>
+</div>
+<div class="visual">
+<h3>진동수–전류 그래프</h3>
+<canvas height="470" id="rlcCanvas" width="820"></canvas>
+<div class="legend">
+<span><i class="dot i"></i>전류의 실횻값</span>
+<span><i class="dot v"></i>현재 관찰 진동수</span>
+</div>
+</div>
+</div>
+</section>
+</section>
+</main>
+<script>
+"use strict";
+
+// ---------- Utility ----------
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const fmt = (n,d=2) => Number.isFinite(n) ? n.toFixed(d) : "—";
+const nowText = () => new Date().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const scopeHistory = {
+  rx:new Array(240).fill(0),
+  lc:new Array(240).fill(0),
+  rlc:new Array(240).fill(0)
+};
+function pushScopeSample(key,value){
+  const arr=scopeHistory[key];
+  arr.push(value);
+  if(arr.length>240) arr.shift();
+}
+function drawScope(canvasId,values,peak,current,timeWindow){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx=canvas.getContext("2d");
+  const w=canvas.width,h=canvas.height;
+  const m={l:55,r:16,t:15,b:30};
+  const gw=w-m.l-m.r,gh=h-m.t-m.b;
+  const p=Math.max(Math.abs(peak),1e-6);
+  const zeroY=m.t+gh/2;
+
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="#030712";
+  ctx.fillRect(0,0,w,h);
+
+  ctx.lineWidth=1;
+  ctx.strokeStyle="rgba(34,197,94,.18)";
+  for(let i=0;i<=10;i++){
+    const x=m.l+gw*i/10;
+    ctx.beginPath();ctx.moveTo(x,m.t);ctx.lineTo(x,h-m.b);ctx.stroke();
+  }
+  for(let i=0;i<=8;i++){
+    const y=m.t+gh*i/8;
+    ctx.beginPath();ctx.moveTo(m.l,y);ctx.lineTo(w-m.r,y);ctx.stroke();
+  }
+
+  ctx.strokeStyle="rgba(103,232,249,.65)";
+  ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(m.l,zeroY);ctx.lineTo(w-m.r,zeroY);ctx.stroke();
+
+  ctx.fillStyle="#94a3b8";
+  ctx.font="11px system-ui";
+  ctx.textAlign="right";
+  ctx.fillText(`+${p.toFixed(3)} A`,m.l-7,m.t+4);
+  ctx.fillText("0 A",m.l-7,zeroY+4);
+  ctx.fillText(`−${p.toFixed(3)} A`,m.l-7,h-m.b+4);
+  ctx.textAlign="center";
+  ctx.fillText(`−${timeWindow.toFixed(2)} s`,m.l,h-9);
+  ctx.fillText("현재",w-m.r,h-9);
+
+  ctx.strokeStyle="#22d3ee";
+  ctx.lineWidth=3;
+  ctx.shadowColor="rgba(34,211,238,.7)";
+  ctx.shadowBlur=8;
+  ctx.beginPath();
+  values.forEach((v,i)=>{
+    const x=m.l+gw*i/(values.length-1);
+    const y=zeroY-(v/p)*(gh*.46);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  const yNow=zeroY-(current/p)*(gh*.46);
+  ctx.fillStyle="#f8fafc";
+  ctx.beginPath();ctx.arc(w-m.r,yNow,4.5,0,Math.PI*2);ctx.fill();
+}
+
+// ---------- Q&A dashboard ----------
+const storageKey = "physicsDashboardQuestions_v1";
+let questions = [];
+try { questions = JSON.parse(localStorage.getItem(storageKey)) || []; } catch { questions = []; }
+
+function saveQuestions(){
+  localStorage.setItem(storageKey, JSON.stringify(questions));
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+function renderQuestions(){
+  const list = $("#questionList");
+  if(!questions.length){
+    list.innerHTML = '<div class="empty">아직 등록된 질문이 없습니다.<br>첫 질문을 남겨 보세요.</div>';
+    return;
+  }
+  list.innerHTML = questions.map(q => `
+    <article class="q-card">
+      <div class="q-meta"><span>${escapeHtml(q.nickname)}</span><span>${escapeHtml(q.time)}</span></div>
+      <div class="q-title">${escapeHtml(q.title)}</div>
+      <div class="q-body">${escapeHtml(q.body)}</div>
+      <div class="action-row">
+        <button class="heart ${q.liked ? 'on':''}" data-qheart="${q.id}">♥ ${q.hearts}</button>
+        <span style="font-size:12px;color:#667085">댓글 ${q.comments.length}</span>
+      </div>
+      <div class="comments">
+        ${q.comments.map(c => `
+          <div class="comment">
+            <div class="comment-top">
+              <span>익명</span><span>${escapeHtml(c.time)}</span>
+            </div>
+            <div class="comment-text">${escapeHtml(c.text)}</div>
+            <div class="action-row">
+              <button class="heart ${c.liked ? 'on':''}" data-cheart="${q.id}:${c.id}">♥ ${c.hearts}</button>
+            </div>
+          </div>`).join("")}
+      </div>
+      <div class="comment-box">
+        <input type="text" maxlength="180" data-comment-input="${q.id}" placeholder="익명 댓글을 입력하세요." />
+        <button data-comment-btn="${q.id}">등록</button>
+      </div>
+    </article>
+  `).join("");
+}
+$("#postQuestion").addEventListener("click",()=>{
+  const nickname = $("#nickname").value.trim();
+  const title = $("#qTitle").value.trim();
+  const body = $("#qBody").value.trim();
+  if(!nickname || !title || !body){
+    alert("닉네임, 질문 제목, 질문 내용을 모두 입력하세요.");
+    return;
+  }
+  questions.unshift({
+    id: Date.now(), nickname, title, body, time: nowText(),
+    hearts:0, liked:false, comments:[]
+  });
+  saveQuestions(); renderQuestions();
+  $("#qTitle").value=""; $("#qBody").value="";
+});
+$("#questionList").addEventListener("click",(e)=>{
+  const qHeart = e.target.closest("[data-qheart]");
+  if(qHeart){
+    const q = questions.find(x => x.id === Number(qHeart.dataset.qheart));
+    q.liked = !q.liked; q.hearts += q.liked ? 1 : -1;
+    saveQuestions(); renderQuestions(); return;
+  }
+  const cHeart = e.target.closest("[data-cheart]");
+  if(cHeart){
+    const [qid,cid] = cHeart.dataset.cheart.split(":").map(Number);
+    const q = questions.find(x=>x.id===qid);
+    const c = q.comments.find(x=>x.id===cid);
+    c.liked=!c.liked; c.hearts += c.liked ? 1 : -1;
+    saveQuestions(); renderQuestions(); return;
+  }
+  const btn = e.target.closest("[data-comment-btn]");
+  if(btn){
+    const qid = Number(btn.dataset.commentBtn);
+    const input = document.querySelector(`[data-comment-input="${qid}"]`);
+    const text = input.value.trim();
+    if(!text) return;
+    const q = questions.find(x=>x.id===qid);
+    q.comments.push({id:Date.now(),text,time:nowText(),hearts:0,liked:false});
+    saveQuestions(); renderQuestions();
+  }
+});
+renderQuestions();
+
+
+// ---------- Current / electron display modes ----------
+let rxDisplayMode="current";
+let lcDisplayMode="current";
+
+function modeLabel(mode){
+  return mode==="current" ? "관습적 전류" :
+         mode==="electron" ? "전자 이동" : "둘 다 표시";
+}
+
+$$("[data-display-group]").forEach(group=>{
+  group.addEventListener("click",e=>{
+    const btn=e.target.closest("[data-display-mode]");
+    if(!btn) return;
+
+    const mode=btn.dataset.displayMode;
+    group.querySelectorAll(".mode-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+
+    if(group.dataset.displayGroup==="rx"){
+      rxDisplayMode=mode;
+      $("#rxDisplayStatus").textContent="현재 표시: "+modeLabel(mode);
+    }else{
+      lcDisplayMode=mode;
+      $("#lcDisplayStatus").textContent="현재 표시: "+modeLabel(mode);
+    }
+  });
+});
+
+function drawCurrentDirectionArrow(ctx,x,y,direction,label){
+  const angle=direction>0 ? 0 : Math.PI;
+  arrow(ctx,x,y,angle,"#dc2626",11);
+  ctx.fillStyle="#b91c1c";
+  ctx.font="800 12px system-ui";
+  ctx.textAlign="center";
+  ctx.fillText(label,x,y-18);
+}
+
+
+// ---------- Group discussion dashboard ----------
+const groupStorageKey="physicsGroupDiscussion_v2";
+let activeGroup=1;
+let groupResults={};
+
+try{
+  groupResults=JSON.parse(localStorage.getItem(groupStorageKey))||{};
+}catch{
+  groupResults={};
+}
+
+for(let groupNo=1;groupNo<=6;groupNo++){
+  if(!Array.isArray(groupResults[groupNo])) groupResults[groupNo]=[];
+}
+
+function saveGroupResults(){
+  localStorage.setItem(groupStorageKey,JSON.stringify(groupResults));
+}
+
+function clearGroupEditor(){
+  $("#groupTopic").value="";
+  $("#groupClaim").value="";
+  $("#groupEvidence").value="";
+  $("#groupConclusion").value="";
+}
+
+function loadGroupEditor(){
+  clearGroupEditor();
+}
+
+function renderGroupSummaries(){
+  const wrap=$("#groupSummaryList");
+  const cards=[];
+
+  for(let groupNo=1;groupNo<=6;groupNo++){
+    const records=groupResults[groupNo]||[];
+
+    if(records.length===0){
+      cards.push(`
+        <article class="group-summary-card empty-group">
+          <div class="group-summary-head">
+            <strong>${groupNo}조</strong>
+            <span class="group-status-badge">0개</span>
+          </div>
+          아직 저장된 토론 결과가 없습니다.
+        </article>`);
+      continue;
+    }
+
+    [...records].reverse().forEach((data,index)=>{
+      const recordNo=records.length-index;
+      cards.push(`
+        <article class="group-summary-card">
+          <div class="group-summary-head">
+            <strong>${groupNo}조 · 기록 ${recordNo}</strong>
+            <span class="group-status-badge">${escapeHtml(data.time||"")}</span>
+          </div>
+          <p><b>주제:</b> ${escapeHtml(data.topic||"—")}</p>
+          <p><b>핵심 주장:</b> ${escapeHtml(data.claim||"—")}</p>
+          <p><b>근거:</b> ${escapeHtml(data.evidence||"—")}</p>
+          <p><b>결론:</b> ${escapeHtml(data.conclusion||"—")}</p>
+        </article>`);
+    });
+  }
+
+  wrap.innerHTML=cards.join("");
+}
+
+$("#groupTabs").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-group]");
+  if(!btn) return;
+
+  activeGroup=Number(btn.dataset.group);
+  $$(".group-tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  loadGroupEditor();
+});
+
+$("#saveGroupResult").addEventListener("click",()=>{
+  const topic=$("#groupTopic").value.trim();
+  const claim=$("#groupClaim").value.trim();
+  const evidence=$("#groupEvidence").value.trim();
+  const conclusion=$("#groupConclusion").value.trim();
+
+  if(!topic || !claim || !conclusion){
+    alert("토론 주제, 핵심 주장, 최종 결론을 입력하세요.");
+    return;
+  }
+
+  groupResults[activeGroup].push({
+    id:Date.now(),
+    topic,
+    claim,
+    evidence,
+    conclusion,
+    time:nowText()
+  });
+
+  saveGroupResults();
+  renderGroupSummaries();
+  clearGroupEditor();
+});
+
+loadGroupEditor();
+renderGroupSummaries();
+
+
+// ---------- Tabs ----------
+$$(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+  $$(".tab").forEach(b=>b.classList.remove("active"));
+  $$(".sim").forEach(s=>s.classList.remove("active"));
+  btn.classList.add("active");
+  $("#"+btn.dataset.target).classList.add("active");
+}));
+
+// ---------- Drawing helpers ----------
+function line(ctx,x1,y1,x2,y2,w=4,color="#27364a"){
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function arrow(ctx,x,y,angle,color="#dc2626",size=10){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  ctx.fillStyle=color;ctx.beginPath();
+  ctx.moveTo(size,0);ctx.lineTo(-size*.75,size*.65);ctx.lineTo(-size*.75,-size*.65);
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+function roundedText(ctx,text,x,y,bg="#ffffff",fg="#182230"){
+  ctx.font="700 15px system-ui";
+  const w=ctx.measureText(text).width+18;
+  ctx.fillStyle=bg;ctx.strokeStyle="#d7dee8";ctx.lineWidth=1;
+  ctx.beginPath();ctx.roundRect(x-w/2,y-17,w,30,8);ctx.fill();ctx.stroke();
+  ctx.fillStyle=fg;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,x,y-2);
+}
+function drawSource(ctx,x,y,r,polarity){
+  ctx.strokeStyle="#24364a";ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="#2563eb";ctx.lineWidth=3;ctx.beginPath();
+  for(let t=0;t<=Math.PI*2;t+=.08){
+    const px=x-r*.62+t/(Math.PI*2)*r*1.24;
+    const py=y+Math.sin(t)*r*.2;
+    if(t===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+  } ctx.stroke();
+  ctx.fillStyle="#2563eb";ctx.font="800 16px system-ui";ctx.textAlign="center";
+  ctx.fillText(polarity>0?"+":"−",x,y-r-13);
+  ctx.fillText(polarity>0?"−":"+",x,y+r+20);
+}
+function drawCapacitor(ctx,x,y,charge){
+  const plateHalf=36;
+  const leftPlate=x-18;
+  const rightPlate=x+18;
+
+  // Conducting plates
+  line(ctx,leftPlate,y-plateHalf,leftPlate,y+plateHalf,7,"#24364a");
+  line(ctx,rightPlate,y-plateHalf,rightPlate,y+plateHalf,7,"#24364a");
+
+  // Dielectric gap: no charge particles cross this region.
+  ctx.fillStyle="rgba(148,163,184,.08)";
+  ctx.fillRect(leftPlate+5,y-plateHalf,rightPlate-leftPlate-10,plateHalf*2);
+
+  const amount=clamp(Math.abs(charge),0,1);
+  const count=Math.round(amount*8);
+  const leftPositive=charge>=0;
+
+  // Charges accumulate on the facing surfaces of the plates.
+  for(let n=0;n<count;n++){
+    const py=y-plateHalf+8+n*(plateHalf*2-16)/Math.max(count-1,1);
+
+    ctx.font="900 15px system-ui";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+
+    ctx.fillStyle=leftPositive?"#dc2626":"#2563eb";
+    ctx.fillText(leftPositive?"+":"−",leftPlate+10,py);
+
+    ctx.fillStyle=leftPositive?"#2563eb":"#dc2626";
+    ctx.fillText(leftPositive?"−":"+",rightPlate-10,py);
+  }
+
+  ctx.fillStyle="#64748b";
+  ctx.font="700 11px system-ui";
+  ctx.textAlign="center";
+  ctx.fillText("전하가 축전판 표면에 축적",x,y+plateHalf+23);
+}
+function drawInductor(ctx,x,y){
+  ctx.strokeStyle="#24364a";ctx.lineWidth=5;ctx.beginPath();
+  const start=x-58;
+  ctx.moveTo(start,y);
+  for(let i=0;i<4;i++){
+    ctx.arc(start+15+i*29,y,15,Math.PI,0,false);
+  }
+  ctx.stroke();
+}
+
+
+function drawInducedEffect(ctx,x,y,inducedDirection,strength){
+  const s=clamp(strength,0,1);
+  if(s<.03) return;
+
+  ctx.save();
+  ctx.strokeStyle=`rgba(217,119,6,${0.35+0.6*s})`;
+  ctx.lineWidth=3;
+  ctx.setLineDash([8,5]);
+
+  const startX=inducedDirection>0?x-86:x+86;
+  const endX=inducedDirection>0?x+86:x-86;
+  ctx.beginPath();
+  ctx.moveTo(startX,y+66);
+  ctx.lineTo(endX,y+66);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  arrow(ctx,endX,y+66,inducedDirection>0?0:Math.PI,"#d97706",11);
+  ctx.fillStyle="#b45309";
+  ctx.font="800 12px system-ui";
+  ctx.textAlign="center";
+  ctx.fillText("유도 전류가 흐르려는 방향",x,y+89);
+  ctx.restore();
+}
+function drawMovingDots(ctx,path,phase,direction,count=14){
+  const total=path.length;
+  for(let k=0;k<count;k++){
+    const u=(phase*direction+k/count)%1;
+    const t=(u+1)%1*(total-1);
+    const i=Math.floor(t),f=t-i;
+    const a=path[i],b=path[Math.min(i+1,total-1)];
+    const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
+    ctx.fillStyle="#dc2626";ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+  }
+}
+
+function drawConductorDots(ctx,segments,phase,direction,count=14){
+  const usable=segments.filter(seg=>seg.length>1);
+  const totalPoints=usable.reduce((sum,seg)=>sum+seg.length,0);
+  if(totalPoints<2) return;
+
+  for(let k=0;k<count;k++){
+    const u=((phase*direction+k/count)%1+1)%1;
+    let target=u*(totalPoints-1);
+    let seg=usable[0];
+
+    for(const candidate of usable){
+      if(target<candidate.length){
+        seg=candidate;
+        break;
+      }
+      target-=candidate.length;
+    }
+
+    const i=Math.floor(target);
+    const f=target-i;
+    const a=seg[Math.min(i,seg.length-1)];
+    const b=seg[Math.min(i+1,seg.length-1)];
+    const x=a.x+(b.x-a.x)*f;
+    const y=a.y+(b.y-a.y)*f;
+
+    ctx.fillStyle="#2563eb";
+    ctx.beginPath();
+    ctx.arc(x,y,4.5,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle="#fff";
+    ctx.font="800 8px system-ui";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText("−",x,y+.5);
+  }
+}
+
+// ---------- Reactance ----------
+let rxMode="capacitor";
+let rxTime=0;
+const rxCanvas=$("#reactanceCanvas"), rxCtx=rxCanvas.getContext("2d");
+
+$$(".subtab").forEach(btn=>btn.addEventListener("click",()=>{
+  $$(".subtab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  rxMode=btn.dataset.mode;
+  $("#capControls").hidden=rxMode!=="capacitor";
+  $("#indControls").hidden=rxMode!=="inductor";
+  $("#chargeStatus").style.display=rxMode==="capacitor"?"block":"none";
+  $("#inductionStatus").style.display=rxMode==="inductor"?"block":"none";
+  $("#inductorNote").style.display=rxMode==="inductor"?"block":"none";
+  updateReactanceUI();
+}));
+
+["capacitance","inductance","frequency"].forEach(id=>
+  $("#"+id).addEventListener("input",()=>{
+    updateReactanceUI();
+  })
+);
+
+function getRx(){
+  const f=+$("#frequency").value;
+  const V=10;
+
+  if(rxMode==="capacitor"){
+    const C=+$("#capacitance").value*1e-6;
+    const X=1/(2*Math.PI*f*C);
+    return {f,V,X,I:V/X,C};
+  }
+
+  const L=+$("#inductance").value/1000;
+  const X=2*Math.PI*f*L;
+  return {f,V,X,I:V/X,L};
+}
+
+function updateReactanceUI(){
+  const r=getRx();
+
+  $("#cVal").textContent=$("#capacitance").value+" μF";
+  $("#lVal").textContent=$("#inductance").value+" mH";
+  $("#fVal").textContent=$("#frequency").value+" Hz";
+  $("#xValue").textContent=fmt(r.X,2)+" Ω";
+  $("#iValue").textContent=fmt(r.I,3)+" A";
+
+  if(rxMode==="capacitor"){
+    $("#rxControlTitle").textContent="축전기 설정";
+    $("#rxVisualTitle").textContent="축전기 교류 회로";
+    $("#xLabel").textContent="용량 리액턴스 Xc";
+    $("#rxFormula").innerHTML=`<strong>관찰하기</strong><br>
+• 전기 용량이나 진동수를 바꾸면 전류 파형은 어떻게 변하는가?<br><br>
+<strong>토론하기</strong><br>
+• 어떤 변수의 변화가 전류를 가장 크게 변화시키는가?<br><br>
+<strong>설명하기</strong><br>
+• 관찰 결과를 바탕으로 리액턴스와 전류의 관계를 설명해 보자.`;
+  }else{
+    $("#rxControlTitle").textContent="인덕터 설정";
+    $("#rxVisualTitle").textContent="인덕터 교류 회로";
+    $("#xLabel").textContent="유도 리액턴스 XL";
+    $("#rxFormula").innerHTML=`<strong>관찰하기</strong><br>
+• 인덕턴스나 진동수를 바꾸면 유도 전류 방향은 어떻게 나타나는가?<br><br>
+<strong>토론하기</strong><br>
+• 유도 전류는 왜 전류의 변화를 방해하는 방향으로 나타날까?<br><br>
+<strong>설명하기</strong><br>
+• 시뮬레이션 결과를 바탕으로 렌츠의 법칙을 설명해 보자.`;
+  }
+}
+
+function drawReactance(dt){
+  rxTime+=dt;
+
+  const ctx=rxCtx;
+  const w=rxCanvas.width;
+  const h=rxCanvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  const slowF=.18+(+$("#frequency").value/60)*.38;
+  const phase=2*Math.PI*slowF*rxTime;
+  const voltage=Math.sin(phase);
+  const current=rxMode==="capacitor"
+    ? Math.sin(phase+Math.PI/2)
+    : Math.sin(phase-Math.PI/2);
+  const direction=current>=0?1:-1;
+  const currentRate=rxMode==="inductor"
+    ? Math.cos(phase-Math.PI/2)*2*Math.PI*slowF
+    : 0;
+  const inducedDirection=currentRate>=0?-1:1;
+  const inductionStrength=rxMode==="inductor"
+    ? clamp(Math.abs(currentRate)/(2*Math.PI*slowF),0,1)
+    : 0;
+
+  const rxPeak=getRx().I;
+  const rxInstant=rxPeak*current;
+  pushScopeSample("rx",rxInstant);
+  drawScope("rxScopeCanvas",scopeHistory.rx,rxPeak,rxInstant,10);
+  $("#rxScopeReadout").textContent=fmt(rxInstant,3)+" A";
+  $("#rxScopeCurrent").textContent=fmt(rxInstant,3)+" A";
+  $("#rxScopePeak").textContent=fmt(rxPeak,3)+" A";
+  $("#rxScopeTime").textContent="10.00 s";
+
+  const left=145,right=680,top=105,bottom=315;
+  line(ctx,left,top,right,top);
+  line(ctx,right,top,right,bottom);
+  line(ctx,right,bottom,left,bottom);
+  line(ctx,left,bottom,left,255);
+  line(ctx,left,165,left,top);
+  drawSource(ctx,left,210,42,voltage>=0?1:-1);
+
+  if(rxMode==="capacitor"){
+    drawCapacitor(ctx,430,top,voltage);
+  }else{
+    drawInductor(ctx,430,top);
+    drawInducedEffect(ctx,430,top,inducedDirection,inductionStrength);
+  }
+
+  if(rxMode==="capacitor"){
+    const leftWire=[],rightWire=[],lowerWire=[];
+    for(let x=left;x<=405;x+=6) leftWire.push({x,y:top});
+    for(let x=455;x<=right;x+=6) rightWire.push({x,y:top});
+    for(let y=top;y<=bottom;y+=6) rightWire.push({x:right,y});
+    for(let x=right;x>=left;x-=6) lowerWire.push({x,y:bottom});
+    for(let y=bottom;y>=top;y-=6) lowerWire.push({x:left,y});
+
+    if(rxDisplayMode==="electron" || rxDisplayMode==="both"){
+      drawConductorDots(ctx,[leftWire,rightWire,lowerWire],(rxTime*.17)%1,-direction,18);
+    }
+  }else{
+    const fullPath=[];
+    for(let x=left;x<=right;x+=6) fullPath.push({x,y:top});
+    for(let y=top;y<=bottom;y+=6) fullPath.push({x:right,y});
+    for(let x=right;x>=left;x-=6) fullPath.push({x,y:bottom});
+    for(let y=bottom;y>=top;y-=6) fullPath.push({x:left,y});
+
+    if(rxDisplayMode==="electron" || rxDisplayMode==="both"){
+      drawConductorDots(ctx,[fullPath],(rxTime*.17)%1,-direction,18);
+    }
+  }
+
+  if(rxDisplayMode==="current" || rxDisplayMode==="both"){
+    drawCurrentDirectionArrow(ctx,560,top,direction,`전류 ${direction>0?"→":"←"}`);
+    drawCurrentDirectionArrow(ctx,410,bottom,-direction,`전류 ${direction>0?"←":"→"}`);
+  }
+
+  const directionText =
+    rxDisplayMode==="electron"
+      ? `전자 ${direction>0?"반시계 방향":"시계 방향"}`
+      : rxDisplayMode==="both"
+      ? "전류와 전자는 서로 반대 방향"
+      : `전류 ${direction>0?"시계 방향":"반시계 방향"}`;
+
+  roundedText(
+    ctx,
+    directionText,
+    410,385,
+    "#fff",
+    rxDisplayMode==="electron"?"#1d4ed8":"#b91c1c"
+  );
+
+  ctx.fillStyle="#475467";
+  ctx.font="700 13px system-ui";
+  ctx.textAlign="center";
+  ctx.fillText(`순간 전원 전압: ${fmt(10*voltage,2)} V`,410,48);
+  ctx.fillText(`순간 전류: ${fmt(rxInstant,3)} A`,410,72);
+
+  if(rxMode==="capacitor"){
+    const nearPeak=Math.abs(voltage)>.985;
+    const status=$("#chargeStatus");
+    status.textContent=nearPeak
+      ?"완전 충전 — 전하량이 순간적으로 최대"
+      :"충전·방전 진행 중";
+    status.classList.toggle("charged",nearPeak);
+  }else{
+    const inducedText=inductionStrength<.04
+      ?"유도 전류 거의 0"
+      : `유도 전류가 흐르려는 방향: ${inducedDirection>0?"오른쪽":"왼쪽"}`;
+    $("#inductionStatus").textContent=inducedText;
+    $("#inductionStatus").classList.toggle("charged",inductionStrength>.75);
+  }
+}
+
+updateReactanceUI();
+
+// ---------- LC ----------
+const lcCanvas=$("#lcCanvas"),lcCtx=lcCanvas.getContext("2d");
+let lcTime=0,lcPaused=false;
+["lcC","lcL"].forEach(id=>$("#"+id).addEventListener("input",updateLcLabels));
+$("#lcPause").addEventListener("click",()=>{
+  lcPaused=!lcPaused;$("#lcPause").textContent=lcPaused?"재생":"일시정지";
+});
+$("#lcReset").addEventListener("click",()=>{lcTime=0;lcPaused=false;scopeHistory.lc.fill(0);$("#lcPause").textContent="일시정지";});
+function updateLcLabels(){
+  const C=+$("#lcC").value*1e-6,L=+$("#lcL").value/1000;
+  $("#lcCVal").textContent=$("#lcC").value+" μF";
+  $("#lcLVal").textContent=$("#lcL").value+" mH";
+  $("#lcF0").textContent=fmt(1/(2*Math.PI*Math.sqrt(L*C)),2)+" Hz";
+}
+function drawLc(dt){
+  if(!lcPaused)lcTime+=dt;
+  const ctx=lcCtx,w=lcCanvas.width,h=lcCanvas.height;ctx.clearRect(0,0,w,h);
+  // quarter cycle = 5 s => full cycle = 20 s
+  const theta=2*Math.PI*(lcTime/20);
+  const q=Math.cos(theta), i=-Math.sin(theta);
+  const ePct=Math.round(q*q*100), bPct=100-ePct;
+  const lcL=+$("#lcL").value/1000;
+  const lcC=+$("#lcC").value*1e-6;
+  const lcPeak=Math.sqrt(lcC/lcL);
+  const lcInstant=lcPeak*i;
+  pushScopeSample("lc",lcInstant);
+  drawScope("lcScopeCanvas",scopeHistory.lc,lcPeak,lcInstant,20);
+  $("#lcScopeReadout").textContent=fmt(lcInstant,3)+" A";
+  $("#lcScopeCurrent").textContent=fmt(lcInstant,3)+" A";
+  $("#lcScopePeak").textContent=fmt(lcPeak,3)+" A";
+  $("#lcScopeTime").textContent="20.00 s";
+  const direction=i>=0?1:-1;
+
+  const left=155,right=670,top=95,bottom=300;
+  line(ctx,left,top,right,top);line(ctx,right,top,right,bottom);line(ctx,right,bottom,left,bottom);line(ctx,left,bottom,left,top);
+  drawCapacitor(ctx,315,top,q);
+  drawInductor(ctx,520,bottom);
+  const leftWire=[],rightWire=[],lowerWire=[];
+  for(let x=left;x<=290;x+=6)leftWire.push({x,y:top});
+  for(let x=340;x<=right;x+=6)rightWire.push({x,y:top});
+  for(let y=top;y<=bottom;y+=6)rightWire.push({x:right,y});
+  for(let x=right;x>=left;x-=6)lowerWire.push({x,y:bottom});
+  for(let y=bottom;y>=top;y-=6)lowerWire.push({x:left,y});
+
+  if(Math.abs(i)>.03){
+    if(lcDisplayMode==="electron" || lcDisplayMode==="both"){
+      drawConductorDots(ctx,[leftWire,rightWire,lowerWire],(lcTime*.13)%1,-direction,16);
+    }
+    if(lcDisplayMode==="current" || lcDisplayMode==="both"){
+      drawCurrentDirectionArrow(ctx,520,top,direction,`전류 ${direction>0?"→":"←"}`);
+      drawCurrentDirectionArrow(ctx,410,bottom,-direction,`전류 ${direction>0?"←":"→"}`);
+    }
+  }
+
+  ctx.font="800 14px system-ui";ctx.textAlign="center";ctx.fillStyle="#475467";
+  ctx.fillText("축전기",315,52);ctx.fillText("인덕터",520,352);
+  roundedText(
+    ctx,
+    Math.abs(i)<.03
+      ? (lcDisplayMode==="electron"?"전자 이동 정지":"전류 0")
+      : lcDisplayMode==="electron"
+      ? `전자 ${direction>0?"반시계 방향":"시계 방향"}`
+      : lcDisplayMode==="both"
+      ? "전류와 전자는 서로 반대 방향"
+      : `전류 ${direction>0?"시계 방향":"반시계 방향"}`,
+    410,370,"#fff",
+    lcDisplayMode==="electron"?"#1d4ed8":"#b91c1c"
+  );
+
+  let status;
+  if(Math.abs(q)>.985)status=q>0?"축전기 완전 충전 (왼쪽 판 +)":"축전기 완전 충전 (오른쪽 판 +)";
+  else if(Math.abs(q)<.12)status="축전기 완전 방전 · 인덕터 자기 에너지 최대";
+  else status=q*i<0?"축전기 방전 중":"축전기 재충전 중";
+  $("#lcStatus").textContent=status;
+  $("#lcStatus").classList.toggle("charged",Math.abs(q)>.985);
+  $("#lcDirection").textContent=Math.abs(i)<.03?"전류 0":direction>0?"시계 방향":"반시계 방향";
+  $("#electricFill").style.width=ePct+"%";$("#magneticFill").style.width=bPct+"%";
+  $("#electricPct").textContent=ePct+"%";$("#magneticPct").textContent=bPct+"%";
+}
+updateLcLabels();
+
+// ---------- RLC graph ----------
+const rlcCanvas=$("#rlcCanvas"),rlcCtx=rlcCanvas.getContext("2d");
+let rlcScopeTime=0;
+["rSlider","rlcL","rlcC","probeF"].forEach(id=>$("#"+id).addEventListener("input",drawRlc));
+function rlcCurrent(f,R,L,C,V=10){
+  const w=2*Math.PI*f;
+  const z=Math.sqrt(R*R + Math.pow(w*L - 1/(w*C),2));
+  return V/z;
+}
+function drawRlc(){
+  const R=+$("#rSlider").value,L=+$("#rlcL").value/1000,C=+$("#rlcC").value*1e-6,pf=+$("#probeF").value;
+  const f0=1/(2*Math.PI*Math.sqrt(L*C));
+  $("#rVal").textContent=R+" Ω";$("#rlcLVal").textContent=$("#rlcL").value+" mH";$("#rlcCVal").textContent=$("#rlcC").value+" μF";$("#probeFVal").textContent=pf+" Hz";
+  const probeCurrent=rlcCurrent(pf,R,L,C);
+  $("#resF").textContent=fmt(f0,2)+" Hz";$("#probeI").textContent=fmt(probeCurrent,3)+" A";
+
+  const ctx=rlcCtx,w=rlcCanvas.width,h=rlcCanvas.height;ctx.clearRect(0,0,w,h);
+  const m={l:70,r:30,t:35,b:62},gw=w-m.l-m.r,gh=h-m.t-m.b;
+  const fMax=200;
+  let maxI=0;const pts=[];
+  for(let f=1;f<=fMax;f+=1){
+    const I=rlcCurrent(f,R,L,C);maxI=Math.max(maxI,I);pts.push({f,I});
+  }
+  maxI*=1.12;
+  line(ctx,m.l,m.t,m.l,h-m.b,2,"#64748b");line(ctx,m.l,h-m.b,w-m.r,h-m.b,2,"#64748b");
+  ctx.font="12px system-ui";ctx.fillStyle="#64748b";ctx.textAlign="center";
+  for(let f=0;f<=200;f+=40){
+    const x=m.l+gw*f/fMax;line(ctx,x,h-m.b,x,h-m.b+6,1,"#94a3b8");ctx.fillText(f,x,h-m.b+22);
+  }
+  ctx.textAlign="right";
+  for(let k=0;k<=4;k++){
+    const val=maxI*k/4,y=h-m.b-gh*k/4;
+    line(ctx,m.l-6,y,m.l,y,1,"#94a3b8");ctx.fillText(val.toFixed(2),m.l-10,y+4);
+    line(ctx,m.l,y,w-m.r,y,1,"#edf1f5");
+  }
+  ctx.save();ctx.translate(18,m.t+gh/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillText("전류의 실횻값 I (A)",0,0);ctx.restore();
+  ctx.textAlign="center";ctx.fillText("진동수 f (Hz)",m.l+gw/2,h-14);
+
+  ctx.strokeStyle="#dc2626";ctx.lineWidth=4;ctx.beginPath();
+  pts.forEach((p,idx)=>{
+    const x=m.l+gw*p.f/fMax,y=h-m.b-gh*p.I/maxI;
+    idx?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });ctx.stroke();
+
+  const x0=m.l+gw*clamp(f0,0,fMax)/fMax;
+  ctx.setLineDash([6,6]);line(ctx,x0,m.t,x0,h-m.b,2,"#7c3aed");ctx.setLineDash([]);
+  ctx.fillStyle="#7c3aed";ctx.textAlign="center";ctx.font="800 13px system-ui";
+  ctx.fillText(`공진 ${fmt(f0,1)} Hz`,clamp(x0,m.l+55,w-m.r-55),m.t+17);
+
+  const px=m.l+gw*pf/fMax,pi=probeCurrent,py=h-m.b-gh*pi/maxI;
+  ctx.fillStyle="#2563eb";ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();
+  roundedText(ctx,`${pf} Hz, ${fmt(pi,3)} A`,clamp(px,m.l+75,w-m.r-75),clamp(py-25,m.t+28,h-m.b-15),"#fff","#1d4ed8");
+}
+drawRlc();
+
+// ---------- Animation loop ----------
+let prev=performance.now();
+function animate(t){
+  const dt=Math.min((t-prev)/1000,.05);prev=t;
+  drawReactance(dt);drawLc(dt);
+  rlcScopeTime+=dt;
+  const sR=+$("#rSlider").value;
+  const sL=+$("#rlcL").value/1000;
+  const sC=+$("#rlcC").value*1e-6;
+  const sf=+$("#probeF").value;
+  const rlcPeak=rlcCurrent(sf,sR,sL,sC);
+  const rlcInstant=rlcPeak*Math.sin(2*Math.PI*sf*rlcScopeTime);
+  const rlcWindow=Math.min(10,5/Math.max(sf,1));
+  pushScopeSample("rlc",rlcInstant);
+  drawScope("rlcScopeCanvas",scopeHistory.rlc,rlcPeak,rlcInstant,rlcWindow);
+  $("#rlcScopeReadout").textContent=fmt(rlcInstant,3)+" A";
+  $("#rlcScopeCurrent").textContent=fmt(rlcInstant,3)+" A";
+  $("#rlcScopePeak").textContent=fmt(rlcPeak,3)+" A";
+  $("#rlcScopeTime").textContent=fmt(rlcWindow,2)+" s";
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
